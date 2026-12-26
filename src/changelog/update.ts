@@ -6,6 +6,15 @@ export interface ExistingChangelog {
   history: string;
 }
 
+const lineSplitPattern = /[^\n]*(?:\n|$)/g;
+const lineEndingPattern = /\r?\n$/;
+const fenceMarkerPattern = /^ {0,3}(`{3,}|~{3,})/;
+const sectionHeadingStartPattern = /^##(?:\s|$)/;
+const sectionHeadingTitlePattern = /^##\s+(.+?)\s*#*\s*$/;
+const changelogTitlePattern = /^# Changelog(?:\r?\n|$)/;
+const trailingNewlinesPattern = /\n+$/;
+const leadingNewlinesPattern = /^\n+/;
+
 interface Heading {
   title: string;
   start: number;
@@ -16,10 +25,10 @@ function headings(content: string): Heading[] {
   let offset = 0;
   let fence: { character: string; length: number } | undefined;
 
-  for (const line of content.match(/[^\n]*(?:\n|$)/g) ?? []) {
+  for (const line of content.match(lineSplitPattern) ?? []) {
     if (!line) continue;
-    const text = line.replace(/\r?\n$/, '');
-    const marker = text.match(/^ {0,3}(`{3,}|~{3,})/);
+    const text = line.replace(lineEndingPattern, '');
+    const marker = text.match(fenceMarkerPattern);
     if (fence) {
       if (
         marker &&
@@ -30,8 +39,8 @@ function headings(content: string): Heading[] {
       }
     } else if (marker) {
       fence = { character: marker[1][0], length: marker[1].length };
-    } else if (/^##(?:\s|$)/.test(text)) {
-      const heading = text.match(/^##\s+(.+?)\s*#*\s*$/);
+    } else if (sectionHeadingStartPattern.test(text)) {
+      const heading = text.match(sectionHeadingTitlePattern);
       result.push({ title: heading?.[1].trim() ?? '', start: offset });
     }
     offset += line.length;
@@ -57,7 +66,7 @@ function removeSection(
 }
 
 function validateTitle(content: string): void {
-  if (!/^# Changelog(?:\r?\n|$)/.test(content)) {
+  if (!changelogTitlePattern.test(content)) {
     throw formatError('expected a # Changelog title');
   }
 }
@@ -116,7 +125,7 @@ export function parseChangelog(content: string): ExistingChangelog {
 function joinAtBoundary(left: string, right: string): string {
   if (!left) return right;
   if (!right) return left;
-  return `${left.replace(/\n+$/, '')}\n\n${right.replace(/^\n+/, '')}`;
+  return `${left.replace(trailingNewlinesPattern, '')}\n\n${right.replace(leadingNewlinesPattern, '')}`;
 }
 
 function generatedSections(

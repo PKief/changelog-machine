@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { isMajorMinorPatchVersion } from '../git/tags.js';
 import { parseObject } from './json.js';
 
 export const defaultBumpCommand =
@@ -14,7 +15,7 @@ export function validateBumpCommand(command: string): void {
 
 export function formatBumpCommand(command: string, version: string): string {
   validateBumpCommand(command);
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
+  if (!isMajorMinorPatchVersion(version)) {
     throw new Error('Bump command requires a stable semver version');
   }
   return command.replaceAll('{version}', version);

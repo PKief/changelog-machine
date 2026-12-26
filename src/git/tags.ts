@@ -1,6 +1,11 @@
 const numericIdentifier = /^(0|[1-9]\d*)$/;
 const allowedIdentifierCharacters = /^[A-Za-z0-9-]+$/;
 const onlyDigits = /^\d+$/;
+const majorMinorPatchPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+export function isMajorMinorPatchVersion(version: string): boolean {
+  return majorMinorPatchPattern.test(version);
+}
 
 function validPrerelease(value: string): boolean {
   return value

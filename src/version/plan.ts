@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { recommendedBump } from '../commits/parse.js';
+import { isMajorMinorPatchVersion } from '../git/tags.js';
 import type { Commit } from '../types.js';
 import { type JsonObject, parseObject } from './json.js';
 
@@ -11,12 +12,12 @@ export interface VersionPlan {
   files: { path: string; content: string }[];
 }
 
-const stableVersionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const tagPrefixPattern = /^v/;
+const versionPartIndex = { major: 0, minor: 1, patch: 2 };
 
 function readCurrentVersion(manifest: JsonObject): string {
   const current = manifest.version;
-  if (typeof current !== 'string' || !stableVersionPattern.test(current)) {
+  if (typeof current !== 'string' || !isMajorMinorPatchVersion(current)) {
     throw new Error(
       'package.json version must be stable semver (for example 1.2.3); prerelease and build versions are unsupported.'
     );
@@ -44,9 +45,10 @@ function bumpVersion(
   bump: NonNullable<VersionPlan['bump']>
 ): string {
   const parts = current.split('.').map((part) => BigInt(part));
-  const bumpIndex = { major: 0, minor: 1, patch: 2 }[bump];
+  const bumpIndex = versionPartIndex[bump];
   parts[bumpIndex] += BigInt(1);
-  for (let index = bumpIndex + 1; index < parts.length; index++)
+  const firstPartToReset = bumpIndex + 1;
+  for (let index = firstPartToReset; index < parts.length; index++)
     parts[index] = BigInt(0);
   return parts.join('.');
 }

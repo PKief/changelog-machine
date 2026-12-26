@@ -2,11 +2,11 @@ import { parseCommit } from '../commits/parse.js';
 import { redactEmails } from '../contributors/privacy.js';
 import type { Options, ParsedCommit, Release } from '../types.js';
 import { contributorLines } from './contributors.js';
-import type { Repository } from './links.js';
 import {
   commitReference,
   compareUrl,
   linkIssueReferences,
+  type Repository,
   repositoryBase,
 } from './links.js';
 import { capitalizeMessage, plainText, safeText } from './text.js';
