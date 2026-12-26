@@ -13,9 +13,10 @@ export function parseObject(text: string, path: string): JsonObject {
   let value: unknown;
   try {
     value = JSON.parse(text);
-  } catch {
+  } catch (error) {
     throw new Error(
-      `Invalid JSON in ${path}. Fix the file before planning a version bump.`
+      `Invalid JSON in ${path}. Fix the file before planning a version bump.`,
+      { cause: error }
     );
   }
   if (!isObject(value)) {

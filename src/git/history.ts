@@ -4,13 +4,14 @@ import {
   readGitMetadata,
   readTagsInHistory,
   resolveBoundary,
+  type VersionTag,
   validateTagChain,
 } from './refs.js';
 
 async function readReleaseRanges(
-  tags: Awaited<ReturnType<typeof readTagsInHistory>>,
+  tags: VersionTag[],
   cwd?: string,
-  boundary?: { tag: string; hash: string }
+  boundary?: VersionTag
 ): Promise<Release[]> {
   const releases: Release[] = [];
   for (let index = 0; index < tags.length; index++) {
