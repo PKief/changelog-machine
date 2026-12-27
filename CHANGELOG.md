@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.1.1
+
+[compare changes](https://github.com/PKief/changelog-machine/compare/v2.1.0...v2.1.1)
+
+### Fixes
+
+- Update dev dependencies ([419f8a2a](https://github.com/PKief/changelog-machine/commit/419f8a2a603374b8aba7c998efe0c76db7bf77a8))
+- Update dependencies ([ff56077e](https://github.com/PKief/changelog-machine/commit/ff56077edf829e2e59c8a95c1fe0187f27c05ed2))
+- Small code cleanup ([32e2cc3e](https://github.com/PKief/changelog-machine/commit/32e2cc3e74f985e9bae35230539b7af5f0e7e99c))
+
+### Documentation
+
+- Update readme header ([3ec7fa44](https://github.com/PKief/changelog-machine/commit/3ec7fa44cd87a4ca058a933ab28391366747a2a4))
+- Shorten readme a bit for readability ([6f97fb1f](https://github.com/PKief/changelog-machine/commit/6f97fb1f86ecb8b0bab63ebcd3050602090f77f4))
+
+### Refactors
+
+- Improve readability of version, changelog and git helpers - share isMajorMinorPatchVersion between version planning and bump command - name inline regexes and version part indexes in changelog update and plan - reuse VersionTag type in git history instead of inline type - merge duplicate imports in changelog render - keep original JSON parse error as cause - handle non-Error rejections in the CLI entry point ([4051053a](https://github.com/PKief/changelog-machine/commit/4051053a310d6ed787ac3dc62b4efb94894c25fd))
+- Simplify changelog merge logic ([286e8ae6](https://github.com/PKief/changelog-machine/commit/286e8ae6f0a3bb3b6b96f1600027905aa02edff3))
+
+### Chores
+
+- Update lint rules and gitattributes ([85ac1f94](https://github.com/PKief/changelog-machine/commit/85ac1f94e8bcb4fb35fc696452a119f5a271df62))
+
+### Contributors
+
+- Philipp Kief
+
 ## v2.1.0
 
 [compare changes](https://github.com/PKief/changelog-machine/compare/v2.0.0...v2.1.0)
