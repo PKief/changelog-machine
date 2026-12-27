@@ -128,13 +128,20 @@ function joinAtBoundary(left: string, right: string): string {
   return `${left.replace(trailingNewlinesPattern, '')}\n\n${right.replace(leadingNewlinesPattern, '')}`;
 }
 
-function generatedSections(
+function getNewReleaseSections(
   content: string,
-  sectionHeadings: Heading[]
+  sectionHeadings: Heading[],
+  boundaryTag?: string
 ): string {
-  const firstSection = sectionHeadings[0]?.start;
-  if (firstSection === undefined) return '';
-  return content.slice(firstSection);
+  const firstSectionStart = sectionHeadings[0]?.start;
+  if (firstSectionStart === undefined) return '';
+  const boundaryHeading = boundaryTag
+    ? sectionHeadings.find((heading) => heading.title === boundaryTag)
+    : undefined;
+  return content.slice(
+    firstSectionStart,
+    boundaryHeading?.start ?? content.length
+  );
 }
 
 export function mergeChangelog(
@@ -150,22 +157,12 @@ export function mergeChangelog(
     generatedHeadings[0]?.start ?? generated.length
   );
   const prefix = existing?.prefix ?? generatedPrefix;
-  let freshSections = generatedSections(generated, generatedHeadings);
+  const newSections = getNewReleaseSections(
+    generated,
+    generatedHeadings,
+    existing?.boundaryTag
+  );
 
-  if (existing?.boundaryTag) {
-    const duplicate = generatedHeadings.findIndex(
-      (heading) => heading.title === existing.boundaryTag
-    );
-    if (duplicate >= 0) {
-      const firstSection = generatedHeadings[0]?.start;
-      freshSections =
-        firstSection === undefined ||
-        generatedHeadings[duplicate].start <= firstSection
-          ? ''
-          : generated.slice(firstSection, generatedHeadings[duplicate].start);
-    }
-  }
-
-  const history = joinAtBoundary(freshSections, existing?.history ?? '');
+  const history = joinAtBoundary(newSections, existing?.history ?? '');
   return joinAtBoundary(prefix, history) || parsed.prefix;
 }
