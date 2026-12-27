@@ -16,17 +16,17 @@
 Run inside your repository:
 
 ```sh
-npx changelog-machine                 # Create or update CHANGELOG.md
-npx changelog-machine --dry-run       # Preview changes
-npx changelog-machine --full          # Rebuild from scratch
+npx changelog-machine                  # Create or update CHANGELOG.md
+npx changelog-machine --dry-run        # Preview changes
+npx changelog-machine --full           # Rebuild from scratch
 npx changelog-machine --bump --dry-run # Preview the next version
-npx changelog-machine --bump           # Update package metadata and release changelog
+npx changelog-machine --bump           # Update package metadata and changelog
 ```
 
-- **Default:** add newer releases, refresh `Unreleased`, preserve older sections.
+- **Default:** add newer releases, refresh `Unreleased`, keep older sections.
 - **Missing file:** generate the entire history.
 - **`--full`:** replace all content, including manual edits.
-- No automatic Git fetches, commits, tags, pushes, or publishing.
+- Never fetches, commits, tags, pushes, or publishes.
 
 ## Options
 
@@ -42,8 +42,6 @@ npx changelog-machine --bump           # Update package metadata and release cha
 | `--include-non-conventional` | Include other commits under Other Changes |
 | `--help`, `-h` | Show usage |
 | `--version`, `-v` | Show the tool version |
-
-Long operations show progress in interactive terminals. Redirected output stays clean.
 
 ## Changelog format
 
@@ -63,26 +61,21 @@ Long operations show progress in interactive terminals. Redirected output stays 
 - Philipp Kief
 ```
 
-- Releases: **newest first**. Commits within categories: **oldest first**.
-- Messages start uppercase; scopes and Markdown are preserved.
-- Separate sections for breaking changes, features, fixes, and other commit types.
-- Release bookkeeping commits are excluded; merge commits are skipped.
+- Releases are newest first; commits within categories are oldest first.
+- Separate sections for breaking changes, features, fixes, and other types.
+- Release bookkeeping and merge commits are skipped.
 - GitHub, GitLab, and Bitbucket links are supported.
-- Contributor names honor `.mailmap`; recognizable emails are redacted.
-
-Use `--full` to apply formatting changes to older sections.
+- Contributor names honor `.mailmap`; emails are redacted.
 
 ## Incremental updates
 
-The newest documented tag is the update boundary. Only newer commit ranges are
-loaded; older sections stay untouched. Unchanged files are not rewritten.
+The newest documented tag is the update boundary: only newer commits are
+loaded and older sections stay untouched.
 
-- Supports `1.2.3` / `v1.2.3` tags, including prereleases and build metadata.
-- Uses Git ancestry, not tag dates; avoids quadratic tag comparisons.
-- Requires `# Changelog` and `## <tag>` / `## Unreleased` headings.
-- Invalid formatting, ambiguous tags, or missing boundaries fail safely.
-- Does not backfill gaps between older documented releases.
-- Historical emails remain untouched; `--full` redacts generated history.
+- Supports `1.2.3` / `v1.2.3` tags, including prereleases.
+- Uses Git ancestry, not tag dates.
+- Requires `# Changelog` and `## <tag>` / `## Unreleased` headings; invalid formatting or missing boundaries fail safely.
+- Use `--full` to reformat older sections or redact historical emails.
 
 Shallow clone? Run `git fetch --unshallow --tags` first.
 
@@ -92,7 +85,7 @@ Shallow clone? Run `git fetch --unshallow --tags` first.
 changelog-machine --resolve-contributors
 ```
 
-Adds verified profile links next to Git author names. Network access is **opt-in**.
+Adds verified profile links next to author names. Network access is **opt-in**.
 
 | Provider | Resolution | Optional token |
 | --- | --- | --- |
@@ -100,13 +93,8 @@ Adds verified profile links next to Git author names. Network access is **opt-in
 | Bitbucket | Associated user | `BITBUCKET_TOKEN` (bearer token) |
 | GitLab | Git author name only | — |
 
-Unresolved users fall back to Git author names, never emails. Email-only names
-become `Unknown contributor`. No username guessing or email searches.
-
-Lookups are grouped by mailmapped author identity and cached within a run. One
-successful request covers all that author's commits; unresolved authors get at
-most two attempts. Requests use five-second timeouts and three concurrent workers.
-Rate limits stop queued requests with one warning; enriched results may vary.
+Unresolved users fall back to Git author names, never emails. Lookups are cached
+per author, time out after five seconds, and stop with a warning on rate limits.
 
 ## Version bumps
 
@@ -119,14 +107,12 @@ The highest-impact commit since the latest release wins:
 | `fix:` or `perf:` | Patch |
 | Other types | None |
 
-- Calculates the exact next version, then runs `npm version <next-version> --no-git-tag-version --ignore-scripts` by default. npm owns `package.json` and its lockfiles; changelog-machine does not parse or restrict lockfile formats. npm must be available on `PATH` unless a custom command is supplied.
-- Writes the release changelog with `## v<next-version>` only after the command succeeds and `package.json` contains the planned version. No Git tag is needed to prepare that section.
-- The default command disables lifecycle scripts and Git commit/tag creation.
-- Requires the latest tag to match the package version; repeated bumps fail.
-- Without tags, analyzes all commits against the current package version.
-- Prerelease promotion and workspace version orchestration are unsupported. Non-npm metadata and lockfiles can be maintained by a custom command.
-- `--bump --full` rebuilds historical sections too. Without `--full`, older sections remain unchanged. `--output` also works with bumps; `--dry-run` previews without writing. No release-worthy commits means no file changes.
-- After a successful bump, commit and create the matching version tag before another incremental update or bump.
+- Runs `npm version <next-version> --no-git-tag-version --ignore-scripts` by default, so npm must be on `PATH` unless you supply a custom command.
+- The changelog is written as `## v<next-version>` only after the command succeeds and `package.json` has the planned version.
+- Requires the latest tag to match the package version. Without tags, all commits are analyzed.
+- Prerelease promotion and workspaces are unsupported.
+- `--bump --full` rebuilds older sections too. No release-worthy commits means no changes.
+- After a bump, commit and tag the release before the next update or bump.
 
 ### Custom package managers
 
@@ -135,14 +121,13 @@ changelog-machine --bump \
   --bump-command='bun pm version {version} --no-git-tag-version --ignore-scripts'
 ```
 
-Use `{version}` for the exact calculated version, not a relative bump such as `patch`. Every occurrence is replaced. Commands run in the repository directory through the system shell, with output sent to stderr. Shell syntax and executable availability depend on your platform.
+`{version}` is replaced with the exact calculated version. The command runs in the repository directory through the system shell.
 
-`--bump-command` is **trusted, arbitrary shell input**. You are responsible for making it update `package.json` and the relevant lockfiles without commits, tags, pushes, publishing, or lifecycle side effects. npm does not maintain Bun, pnpm, or Yarn lockfiles; use a command or wrapper script appropriate to your package manager. The tool verifies the resulting package version, but cannot verify arbitrary lockfile contents or prevent custom-command side effects.
+`--bump-command` is **trusted, arbitrary shell input**. It must update `package.json` and any lockfiles without commits, tags, pushes, publishing, or lifecycle scripts. The tool verifies the package version only.
 
-`--dry-run` prints the planned command to stderr and changelog to stdout without executing the command. No release-worthy commits means no command execution.
+`--dry-run` prints the command to stderr and the changelog to stdout without running anything.
 
-Changelog destinations are validated and temporary files staged before executing the command. Command failures or version mismatches leave the existing changelog untouched. Metadata changes made by a command are **not rolled back**; inspect repository changes before retrying. A failure while replacing the staged changelog can also leave metadata updated without the changelog; updates are not a multi-file transaction.
-
+Command failures or version mismatches leave the changelog untouched, but metadata changes already made by a command are **not rolled back**. Updates are not a multi-file transaction.
 
 ## API
 
@@ -166,13 +151,11 @@ const contributors = await resolveContributors(
 const enriched = renderMarkdown(releases, { repositoryUrl, contributors });
 ```
 
-Also exports `parseCommit`, `recommendedBump`, `planVersion`, and TypeScript types. `planVersion` is read-only: it calculates `current`, `next`, and `bump`; its `files` array is now empty because metadata updates are delegated to a command.
-Pass a boundary tag to `getReleases(cwd, tag)` for incremental history.
-The API does not write files. Explicit GitLab profiles can be supplied to the renderer.
+Also exports `parseCommit`, `recommendedBump`, `planVersion` (read-only), and TypeScript types. Pass a boundary tag to `getReleases(cwd, tag)` for incremental history. The API does not write files.
 
-**ESM-only.** Replaces the old `printMarkdown` API and JSON configuration; requires a major release.
+**ESM-only.** Replaces the old `printMarkdown` API and JSON configuration.
 
-## Development and publishing
+## Development
 
 ```sh
 npm ci
@@ -182,9 +165,12 @@ npm run lint
 npm pack --dry-run
 ```
 
-- Tests live beside source as `name.test.ts` and run directly with Node's native TypeScript support; no compiled test directory is needed.
-- `npm test` type-checks first, then runs Node's test runner. Node strips types but does not type-check.
-- Root TypeScript config covers source and tests; build config excludes tests. Source imports use `.js`, matching published output. A test-only Node loader resolves those imports to `.ts` while executing source directly.
-- TypeScript 7 is development-only; npm ships compiled JavaScript and types.
-- `package.json`'s `files` allowlist replaces `.npmignore`; `prepack` builds automatically.
-- Use **Actions → Release → Run workflow** on the default branch, or `gh workflow run release.yml --ref main`. No version input is needed: conventional commits determine the bump. The workflow updates package metadata and changelog, commits and pushes a version tag, publishes to npm, and creates a GitHub Release. With no release-worthy commits, it makes no changes. Requires npm trusted publishing configured for this repository and `release.yml`, plus permission for the workflow token to push to the default branch; branch-protection rules may block that push. Tag pushes no longer trigger publishing separately. If npm publication fails after the release commit/tag was pushed, recover manually rather than expecting another click to repeat the release.
+- Tests live beside source as `name.test.ts` and run directly on Node's native TypeScript support; `npm test` type-checks first.
+- Source imports use `.js` to match published output; a test-only loader resolves them to `.ts`.
+- TypeScript is development-only; npm ships compiled JavaScript and types.
+
+## Releasing
+
+Run **Actions → Release → Run workflow** on the default branch (or `gh workflow run release.yml --ref main`). Conventional commits determine the bump; with no release-worthy commits, nothing changes. The workflow updates metadata and changelog, pushes a version tag, publishes to npm, and creates a GitHub Release.
+
+Requires npm trusted publishing for this repository and `release.yml`, and a workflow token allowed to push to the default branch. If publishing fails after the tag is pushed, recover manually; rerunning won't repeat the release.
