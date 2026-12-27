@@ -15,11 +15,16 @@
     "rules": {
       "preset": "none",
       "complexity": { "useArrowFunction": "off" },
-      "correctness": { "noUnsafeFinally": "error" },
+      "correctness": {
+        "noUnsafeFinally": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
+      },
       "security": { "noGlobalEval": "error" },
       "style": {
         "useBlockStatements": "off",
         "useConst": "error",
+        "useImportType": "error",
         "useNamingConvention": {
           "level": "error",
           "options": { "strictCase": false }

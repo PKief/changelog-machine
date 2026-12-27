@@ -24,7 +24,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "tsc --noEmit && node --import ./scripts/test-loader.js --test src/*/*.test.ts",
+    "test": "tsc --noEmit && node --import ./scripts/test-loader.js --test --test-reporter=spec src/*/*.test.ts",
     "lint": "biome check src scripts",
     "changelog": "npm run build && node bin/cli.js --full",
     "prepack": "npm run build"
