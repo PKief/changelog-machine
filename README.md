@@ -1,7 +1,15 @@
-# Changelog Machine
+<h1 align="center">
+  <br>
+    <img src="https://github.com/PKief/changelog-machine/raw/main/logo.png" alt="logo" width="200">
+  <br><br>
+  Changelog Machine
+  <br>
+  <br>
+</h1>
 
-Conventional changelogs and version bumps, with **zero production dependencies**.
-Requires **Node 24+** and **Git**.
+<h4 align="center">Conventional changelogs and version bumps, with zero production dependencies.</h4>
+
+<p align="center">Requires <strong>Node 24+</strong> and <strong>Git</strong>.</p>
 
 ## Quick start
 
